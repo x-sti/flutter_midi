@@ -115,16 +115,17 @@ class AudioUnitMIDISynth: NSObject {
     func loadMIDISynthSoundFont() {
 
         if var bankURL = bankUrl {
-
-            let status = AudioUnitSetProperty(
-                self.midisynthUnit!,
-                AudioUnitPropertyID(kMusicDeviceProperty_SoundBankURL),
-                AudioUnitScope(kAudioUnitScope_Global),
-                0,
-                &bankURL,
-                UInt32(MemoryLayout<URL>.size))
-
-            AudioUtils.CheckError(status)
+            withUnsafePointer(to: bankURL as CFURL) {
+                let status = AudioUnitSetProperty(
+                    self.midisynthUnit!,
+                    AudioUnitPropertyID(kMusicDeviceProperty_SoundBankURL),
+                    AudioUnitScope(kAudioUnitScope_Global),
+                    0,
+                    $0,
+                    UInt32(MemoryLayout.size(ofValue: bankURL))
+                )
+                AudioUtils.CheckError(status)
+            }
             print("loaded sound font")
         } else {
             print("Could not load sound font")
